@@ -14,6 +14,33 @@ DOM 层。
 - `postprocessing.tsx`: Bloom + SMAA 后处理组合；当前未挂载，启用前先评估性能。
 - `ui/`: Canvas 外 DOM/Tailwind HUD、遥测桥与暂停菜单，见 `ui/CLAUDE.md`。
 
+## 动画：@react-spring/three
+
+何时用：只做“视觉味道”，不改实体真实位姿——转向侧倾、悬浮 bob、受击抖动、刹车点头、加速前冲。
+这些只影响观感，不进入 `Transform`。
+
+何时不用：任何影响真实运动、相机、瞄准的东西（推进、阻尼、限速、相机跟随）。它们必须走 ECS 系统
++ `config.ts` 真值；用 spring 驱动既会被 `syncView` 每帧覆写，也会让手感脱离可复现的单一真值。
+
+接线规则：
+
+- `syncView` 每帧把 `Transform` 逐字段写进 `Ref` 对象，所以 **spring 绝不能驱动 `Ref` 对象本体**
+  （当前 `Ref` = `PlayerView` 里克隆的 GLB scene）。
+- 正确分层：ECS 拥有的外层 `Object3D` 收真实 `Transform`；spring 只驱动其**下层** group，局部叠加位移/
+  旋转，再渲染模型。落地时把 `Ref` 改绑到外层 `group`，模型放进内层 `<a.group>`，spring 写内层。
+- 相态：不参与 `frameloop` 门控；若需随暂停冻结，读 `getGamePhase()`，不要在渲染器里监听键鼠或 ESC。
+- 弹簧参数（stiffness/mass 等）进 `src/config.ts`，不要在组件里散落魔法数字。
+
+```tsx
+// 外层 group 收 ECS Transform（Ref 指向它）；内层 a.group 只叠 spring 视觉偏移
+const { roll } = useSpring({ roll: 0 });
+<group ref={setRefGroup}>
+  <a.group rotation-z={roll}>
+    <primitive object={model} />
+  </a.group>
+</group>
+```
+
 规则
 
 - 资源 URL 一律来自 src/assets/registry.ts；不要在本目录写资源相对路径。
