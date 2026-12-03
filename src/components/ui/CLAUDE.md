@@ -9,7 +9,7 @@ Canvas 外的 DOM 游戏 HUD，使用 Tailwind CSS v4；不再依赖 `@react-thr
 
 成员清单
 
-- `copy.ts`: HUD、暂停菜单、加载遮罩的中英文文案唯一来源；不再派生字体字符集。
+- `copy.ts`: HUD、暂停菜单、加载遮罩的中英文文案唯一来源；包含 `boot/preloadAssets/awaitSceneReady/enterGame` 等加载阶段文案，不再派生字体字符集。
 - `use-telemetry.ts`: `HudTelemetry` 外部 store 与 `useHudTelemetry` DOM 订阅 hook；同值快照不触发渲染。
 - `telemetry-bridge.tsx`: Canvas 内的采样桥；用 `useFrame` 读 Koota / pointer lock / FPS，10Hz 调用 `setHudTelemetry`，渲染 null。
 - `panels.tsx`: DOM/Tailwind 展示原语 `Panel / BiText / KeyCap / HudButton` 与四块面板 `BrandPanel / StatusPanel / SpeedPanel / ControlsPanel`、`Crosshair`。

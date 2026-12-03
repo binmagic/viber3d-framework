@@ -6,7 +6,8 @@ React 19.3.1 + React Three Fiber 9.8.2 + three 0.187.0 + Koota 0.6.6 + TailwindC
 src/ - 渲染器与游戏逻辑
   config.ts - 飞行手感唯一真值（BOOST_MULTIPLIER / PLAYER / FLIGHT / CAMERA）
   pointer-lock.ts - Pointer Lock 状态机：idle → flying → paused，ESC 单一语义
-  settings.ts - 玩家灵敏度偏好（localStorage 持久化 + useSyncExternalStore）
+  settings.ts - 玩家灵敏度偏好（localStorage 持久化 + useSyncExternalStore)
+  loading/ - 启动加载状态机：状态表、统一迁移、进度推进、错误与重试（见 loading/CLAUDE.md）
   assets/ - 静态资源与加载层（registry/preload/load-store，见 assets/CLAUDE.md）
     meshes/ - 3D 模型（glb）
     sounds/ - 游戏音频
@@ -52,10 +53,10 @@ package.json - 脚本：dev / build / lint / typecheck / pack / dist:mac / dist:
 - 遥测必须由 Canvas 内的 `TelemetryBridge` 以 10Hz 采样并写入 `use-telemetry.ts` 的外部 store；DOM HUD 用 `useHudTelemetry` 订阅。Canvas 外禁止调用 `useFrame` / `useThree`。
 - 鼠标基础灵敏度在 `config.ts` 的 `FLIGHT`，玩家倍率在 `settings.ts`；apply-input 每帧读取两者乘积。
 - Electron CSP 为本地 bundle 最小放行：`unsafe-eval` 仅因 Koota SoA 保留；UIkit/MSDF 的 `worker-src blob:`、`connect-src data:`、`font-src data:` 已移除。`connect-src blob:` 必须保留，GLTFLoader 会把 GLB 内嵌贴图解为 blob URL 再 fetch。新增资源类型需同步 `electron/main.cjs` 的 MIME 表与 CSP。
-- 资源 URL 唯一真源是 `src/assets/registry.ts`；预加载在 `preload.ts`，就绪/错误/重试在 `load-store.ts`。消费方不得直接 `import ...?url` 或拼资源路径。
+- 资源 URL 唯一真源是 `src/assets/registry.ts`；预加载入口在 `preload.ts`，加载阶段/进度/错误/重试由 `src/loading/` 状态机持有，`assets/load-store.ts` 只做兼容转发。消费方不得直接 `import ...?url` 或拼资源路径。
 - `useGLTF` 按 URL 返回共享 scene；渲染多个实体前必须克隆，直接写 `Ref`/`Transform` 会篡改缓存对象。
 - 挂起的资源消费者只能放在 `app.tsx` 的 `Suspense + AssetErrorBoundary` 内；`Startup`/`GameLoop`/`TelemetryBridge` 留在边界外，否则实体创建或 HUD 遥测会被挂起拖死。HUD 不在 Suspense 内。
-- `LoadingOverlay` 在 Canvas 外，`playerReady` 后关闭；重试只清 GLB 缓存并重挂 `PlayerRenderer`，HUD 不受影响。
+- `LoadingOverlay` 在 Canvas 外，只读状态机快照，`state === LoadingState.Ready` 时关闭；不再依赖 drei `useProgress()`。重试只清 GLB 缓存并重挂 `PlayerRenderer`，HUD 不受影响。
 - `vite.config.ts` 的 `assetsInlineLimit: 0` 让资源一律落盘；新增扩展名同步 `electron/main.cjs` 的 MIME 表。
 
 ## 工作流入口

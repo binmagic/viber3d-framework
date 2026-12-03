@@ -1,27 +1,43 @@
 /**
- * [INPUT]: 依赖 @react-three/drei 的 useProgress、assets/load-store 的快照与重试、ui/copy 的加载文案
+ * [INPUT]: 依赖 assets/load-store 的兼容门面与 ui/copy 的加载文案
  * [OUTPUT]: 对外提供 LoadingOverlay 组件
- * [POS]: Canvas 外的 DOM 加载遮罩；以 Tailwind 绘制，遮挡首帧并呈现进度、错误与重试
+ * [POS]: Canvas 外的 DOM 加载遮罩；只展示状态机快照，不驱动迁移，也不读取 drei 的独立进度
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
-import { useProgress } from '@react-three/drei';
+import { LoadingState } from '../loading/const';
 import { retryAssetLoad, useLoadState } from '../assets/load-store';
 import { copy } from './ui/copy';
 
+function getStageLabel(state: LoadingState, playerReady: boolean) {
+	switch (state) {
+		case LoadingState.Boot:
+			return copy.loading.boot;
+		case LoadingState.PreloadAssets:
+			return copy.loading.preloadAssets;
+		case LoadingState.AwaitSceneReady:
+			return playerReady ? copy.loading.fighterReady : copy.loading.awaitSceneReady;
+		case LoadingState.EnterGame:
+			return copy.loading.enterGame;
+		default:
+			return copy.loading.fighter;
+	}
+}
+
 export function LoadingOverlay() {
-	const { playerReady, error } = useLoadState();
-	const { progress, total, item } = useProgress();
+	const { state, progress, playerReady, error } = useLoadState();
 
-	if (playerReady && !error) return null;
+	if (state === LoadingState.Ready) return null;
 
-	const percent = total > 0 ? Math.min(100, Math.max(0, progress)) : 0;
-	const itemName = item.split('/').pop();
+	const percent = Math.round(Math.min(1, Math.max(0, progress)) * 100);
+	const isError = state === LoadingState.Error;
 
 	return (
 		<div
 			className="fixed inset-0 z-20 flex flex-col items-center justify-center gap-4 overflow-hidden bg-hud-bg p-6 text-center font-sans tracking-[0.08em] text-hud-text select-none"
 			role="status"
 			aria-live="polite"
+			data-loading-state={state}
+			data-loading-progress={progress}
 		>
 			<div
 				aria-hidden="true"
@@ -30,11 +46,11 @@ export function LoadingOverlay() {
 
 			<div className="relative text-[26px] font-bold tracking-[0.22em] indent-[0.22em]">{copy.brand}</div>
 
-			{error ? (
+			{isError ? (
 				<div className="relative flex max-w-[560px] flex-col items-center gap-3" role="alert">
 					<div className="text-sm tracking-[0.12em] text-hud-accent">{copy.loading.errorTitle}</div>
 					<code className="max-w-full rounded-lg border border-white/15 px-3 py-2.5 text-[11px] leading-relaxed tracking-normal text-hud-text [overflow-wrap:anywhere] select-text">
-						{error}
+						{error || copy.loading.errorTitle}
 					</code>
 					<button
 						type="button"
@@ -53,7 +69,7 @@ export function LoadingOverlay() {
 						role="progressbar"
 						aria-valuemin={0}
 						aria-valuemax={100}
-						aria-valuenow={Math.round(percent)}
+						aria-valuenow={percent}
 					>
 						<div
 							className="h-full bg-hud-accent shadow-[0_0_12px_var(--color-hud-accent)] transition-[width] duration-150"
@@ -61,13 +77,9 @@ export function LoadingOverlay() {
 						/>
 					</div>
 
-					<div className="relative min-h-4 text-[11px] tabular-nums text-hud-muted">
-						{Math.round(percent)}%{itemName ? ` · ${itemName}` : ''}
-					</div>
+					<div className="relative min-h-4 text-[11px] tabular-nums text-hud-muted">{percent}%</div>
 
-					<div className="relative text-xs text-hud-muted">
-						{playerReady ? copy.loading.fighterReady : copy.loading.fighter}
-					</div>
+					<div className="relative text-xs text-hud-muted">{getStageLabel(state, playerReady)}</div>
 				</>
 			)}
 		</div>

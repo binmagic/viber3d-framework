@@ -39,7 +39,7 @@ DOM 键鼠事件 ──> pollInput ──> Input trait
 - `app.tsx` 组合 Canvas、战机、灯光、DOM HUD 和加载遮罩。`Startup` / `GameLoop` / `TelemetryBridge` 在 Suspense 外；只有 `PlayerRenderer` 进入 `Suspense + AssetErrorBoundary`。
 - HUD 是 Canvas 外的 DOM 覆盖层，使用 Tailwind CSS v4 与 `styles.css` 的 `@theme` token。根节点 `pointer-events-none`，暂停菜单遮罩是唯一 `pointer-events-auto` 区域。
 - `TelemetryBridge`（Canvas 内）以 10Hz 读 Koota、pointer lock 与 FPS，写入 `use-telemetry.ts` 的外部 store；DOM HUD 通过 `useHudTelemetry` 订阅，避免 60Hz React 重渲染。
-- `LoadingOverlay` 是 Canvas 外 DOM，等 `playerReady` 后关闭；HUD 不依赖资源加载，可先于 GLB 渲染并被遮罩覆盖。
+- `LoadingOverlay` 是 Canvas 外 DOM，只读 `src/loading/` 状态机快照，等 `state === LoadingState.Ready` 后关闭；HUD 不依赖资源加载，可先于 GLB 渲染并被遮罩覆盖。
 
 ## 新增系统的判断顺序
 

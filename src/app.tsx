@@ -1,13 +1,12 @@
 /**
- * [INPUT]: 依赖 R3F 的 Canvas/Suspense、场景渲染器与 GameLoop，依赖 assets/load-store 的 retryToken，依赖 TelemetryBridge、Hud、LoadingOverlay、AssetErrorBoundary
+ * [INPUT]: 依赖 R3F 的 Canvas/Suspense、场景渲染器与 GameLoop，依赖 loading 层的驱动与 retryToken，依赖 TelemetryBridge、Hud、LoadingOverlay、AssetErrorBoundary
  * [OUTPUT]: 对外提供 App 组件
- * [POS]: 场景组合根；Startup/GameLoop/TelemetryBridge 留在 Suspense 外，只有资源消费者进入错误边界；DOM HUD 在 Canvas 外覆盖
+ * [POS]: 场景组合根；LoadingMachineDriver/Startup/GameLoop/TelemetryBridge 留在 Suspense 外，只有资源消费者进入错误边界；DOM HUD 在 Canvas 外覆盖
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 import { Canvas } from '@react-three/fiber';
 import { Suspense } from 'react';
 import { Color } from 'three';
-import { useLoadState } from './assets/load-store';
 import { AssetErrorBoundary } from './components/asset-error-boundary';
 import { CameraRenderer } from './components/camera-renderer';
 import { LoadingOverlay } from './components/loading-overlay';
@@ -15,13 +14,17 @@ import { PlayerRenderer } from './components/player-renderer';
 import { Hud } from './components/ui/hud';
 import { TelemetryBridge } from './components/ui/telemetry-bridge';
 import { GameLoop } from './frameloop';
+import { LoadingMachineDriver } from './loading/loading-driver';
+import { useLoadingRetryToken } from './loading/loading-store';
 import { Startup } from './startup';
 
 export function App() {
-	const { retryToken } = useLoadState();
+	const retryToken = useLoadingRetryToken();
 
 	return (
 		<>
+			<LoadingMachineDriver />
+
 			<Canvas style={{ background: 'white' }} shadows={false} gl={{ alpha: false, localClippingEnabled: true }}>
 				<color attach="background" args={[new Color('#ffffff')]} />
 

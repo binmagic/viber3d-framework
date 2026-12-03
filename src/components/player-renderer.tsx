@@ -20,7 +20,7 @@ export function PlayerView({ entity }: { entity: Entity }) {
 	const model = useMemo(() => scene.clone(true), [scene]);
 	const groupRef = useRef<Group | null>(null) as MutableRefObject<Group | null>;
 
-	// 克隆节点挂载成功后才算临界资源就绪，LoadingOverlay 据此关闭
+	// 克隆节点挂载成功后才算临界资源就绪，AwaitSceneReady 据此推进到 EnterGame
 	useEffect(() => {
 		markPlayerReady();
 	}, []);

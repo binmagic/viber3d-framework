@@ -26,7 +26,11 @@ export const copy = {
 	escResume: { en: 'PRESS ESC TO RESUME', zh: '按 ESC 继续飞行' },
 	loading: {
 		subtitle: '加载中 / LOADING',
-		fighter: '加载战机 / LOADING FIGHTER',
+		boot: '启动 / BOOTING',
+		preloadAssets: '加载战机 / LOADING FIGHTER',
+		awaitSceneReady: '准备场景 / PREPARING SCENE',
+		enterGame: '进入游戏 / ENTERING',
+		fighter: '加载中 / LOADING',
 		fighterReady: '战机就绪 / FIGHTER READY',
 		errorTitle: '资源加载失败 / ASSET LOAD FAILED',
 		retry: '重试 / RETRY',

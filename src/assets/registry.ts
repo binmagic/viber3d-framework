@@ -1,7 +1,7 @@
 /**
  * [INPUT]: 依赖 Vite 的 ?url 资源导入（meshes/fighter.glb）
  * [OUTPUT]: 对外提供 MESH（id -> 哈希 URL）、MESH_URLS、MeshId
- * [POS]: assets 层的资源身份真源；preload、load-store 与所有渲染器只从这里取 URL
+ * [POS]: assets 层的资源身份真源；preload、加载兼容门面与所有渲染器只从这里取 URL
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 import fighterUrl from './meshes/fighter.glb?url';
