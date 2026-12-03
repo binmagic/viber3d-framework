@@ -1,0 +1,38 @@
+@import 'tailwindcss';
+
+/*
+ * HUD 视觉 token：只在这里定义一次，组件通过 bg-hud-panel / text-hud-accent 等
+ * Tailwind 工具类消费。新增颜色先加 token，不要在 JSX 里复制十六进制值。
+ */
+@theme {
+	--color-hud-panel: rgba(8, 10, 16, 0.88);
+	--color-hud-border: rgba(255, 255, 255, 0.18);
+	--color-hud-text: #f4f6fb;
+	--color-hud-muted: #9aa6b8;
+	--color-hud-accent: #ff8a3d;
+	--color-hud-accent-hover: #ffa15f;
+	--color-hud-accent-active: #e2762f;
+	--color-hud-online: #5ee08a;
+	--color-hud-track: rgba(255, 255, 255, 0.12);
+	--color-hud-scrim: rgba(4, 6, 10, 0.66);
+	--color-hud-ink: #14161c;
+	--color-hud-bg: #05070c;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+	margin: 0;
+	padding: 0;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+}
+
+body {
+	background-color: #000;
+}

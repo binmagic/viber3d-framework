@@ -1,0 +1,82 @@
+# ─────────────────────────────────────────────
+# zhancheng_like · Electron + Vite + React + Tailwind
+# 原则：构建产物 / 机器本机态出库；源码、策划源表、游戏资产、团队规则入库。
+# 注意：.gitignore 不支持行内注释，注释一律独立成行。
+# ─────────────────────────────────────────────
+
+# ── 依赖 ──────────────────────────────────────
+node_modules/
+/.pnp
+.pnp.*
+# 本项目用 npm：package-lock.json 必须入库（CI 走 npm ci），不要忽略它。
+
+# ── 构建产物 ──────────────────────────────────
+# Vite renderer 产物；Electron 打包时再读取（electron-builder files: dist/**/*）。
+dist/
+dist-ssr/
+# electron-builder 输出：dmg / nsis / blockmap / mac/，动辄上百 MB。
+/release/
+/build/
+# tsc incremental 缓存（本项目实际落在 node_modules/.tmp，此处兜底）。
+*.tsbuildinfo
+.eslintcache
+
+# ── 测试 / 覆盖率 ─────────────────────────────
+coverage/
+
+# ── 日志 ──────────────────────────────────────
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# ── 环境变量 ──────────────────────────────────
+.env
+.env.local
+.env.*.local
+# 若 .env.production 等含可共享的非敏感默认值，可显式用 !.env.production 放开。
+
+# ── 编辑器 ────────────────────────────────────
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ── 操作系统 ──────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.AppleDouble
+.LSOverride
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ── Claude Code 本机态（团队规则仍入库） ──────
+CLAUDE.local.md
+.claude/settings.local.json
+
+# ── 临时 / 工具 ──────────────────────────────
+*.local
+.history/
+.repomix*
+repomix-output.txt
+
+# ── 明确必须入库（勿加忽略） ──────────────────
+# electron/build/            buildResources：图标与 .gitkeep
+# excels/                    策划 Excel 源表（唯一真源）
+# src/assets/datatables/json/ 导出管线未接入前的运行期配置
+# src/assets/**              glb / 音频 / 精灵图 / UI 贴图等游戏资产
+# .cursor/rules/             团队共享编辑器规则
+# .claude/{settings.json,rules,references,skills,agents}  团队共享工作流
+# package-lock.json          锁文件（CI: npm ci）

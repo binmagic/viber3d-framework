@@ -1,0 +1,29 @@
+appId: com.oxygames.zhanchenglike
+productName: Zhancheng Like
+directories:
+  output: release
+  buildResources: electron/build
+files:
+  - dist/**/*
+  - electron/**/*
+  - package.json
+  - "!node_modules/**/*"
+asar: true
+npmRebuild: false
+mac:
+  target:
+    - dmg
+  category: public.app-category.games
+  identity: null
+win:
+  target:
+    - nsis
+  artifactName: "${productName}-Setup-${version}.${ext}"
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+linux:
+  target:
+    - AppImage
+  category: Game
