@@ -1,6 +1,6 @@
 # zhancheng_like - 3D 太空战机（React Three Fiber + Koota ECS + Tailwind DOM HUD）
 
-React 19.3.1 + React Three Fiber 9.8.2 + three 0.187.0 + Koota 0.6.6 + TailwindCSS 4.3.5 + Vite 8.4.1 + Electron 45.6.0
+React 19.3.1 + React Three Fiber 9.8.2 + three 0.187.0 + Koota 0.6.6 + @react-spring/three 10.1.2 + TailwindCSS 4.3.5 + Vite 8.4.1 + Electron 45.6.0
 
 <directory>
 src/ - 渲染器与游戏逻辑
@@ -54,6 +54,7 @@ package.json - 脚本：dev / build / lint / typecheck / pack / dist:mac / dist:
 - Electron CSP 为本地 bundle 最小放行：`unsafe-eval` 仅因 Koota SoA 保留；UIkit/MSDF 的 `worker-src blob:`、`connect-src data:`、`font-src data:` 已移除。`connect-src blob:` 必须保留，GLTFLoader 会把 GLB 内嵌贴图解为 blob URL 再 fetch。新增资源类型需同步 `electron/main.cjs` 的 MIME 表与 CSP。
 - 资源 URL 唯一真源是 `src/assets/registry.ts`；预加载在 `preload.ts`，就绪/错误/重试在 `load-store.ts`。消费方不得直接 `import ...?url` 或拼资源路径。
 - `useGLTF` 按 URL 返回共享 scene；渲染多个实体前必须克隆，直接写 `Ref`/`Transform` 会篡改缓存对象。
+- `@react-spring/three` 只能驱动 ECS `Transform` 之下的视觉子层，绝不可驱动 `Ref` 对象本体（玩家/相机）：`syncView` 每帧最后用 Transform 覆写 Ref，spring 写入会立即被盖掉。真实运动与相机手感归系统 + `config.ts`，spring 只做不参与真值的修饰（侧倾/悬浮/受击抖动/加速前冲）。接线与判断见 `src/components/CLAUDE.md`。
 - 挂起的资源消费者只能放在 `app.tsx` 的 `Suspense + AssetErrorBoundary` 内；`Startup`/`GameLoop`/`TelemetryBridge` 留在边界外，否则实体创建或 HUD 遥测会被挂起拖死。HUD 不在 Suspense 内。
 - `LoadingOverlay` 在 Canvas 外，`playerReady` 后关闭；重试只清 GLB 缓存并重挂 `PlayerRenderer`，HUD 不受影响。
 - `vite.config.ts` 的 `assetsInlineLimit: 0` 让资源一律落盘；新增扩展名同步 `electron/main.cjs` 的 MIME 表。
