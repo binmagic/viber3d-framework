@@ -7,7 +7,7 @@
 import { createActions } from 'koota';
 import * as THREE from 'three';
 import { PLAYER } from './config';
-import { Input, IsCamera, IsPlayer, MaxSpeed, Movement, Transform } from './traits';
+import { Input, IsCamera, IsPlayer, MaxSpeed, Movement, Transform, Zoom } from './traits';
 
 export const actions = createActions((world) => ({
 	spawnPlayer: () =>
@@ -19,6 +19,6 @@ export const actions = createActions((world) => ({
 			MaxSpeed({ maxSpeed: PLAYER.maxSpeed })
 		),
 	spawnCamera: (position: [number, number, number]) => {
-		return world.spawn(Transform({ position: new THREE.Vector3(...position) }), IsCamera);
+		return world.spawn(Transform({ position: new THREE.Vector3(...position) }), IsCamera, Zoom);
 	},
 }));

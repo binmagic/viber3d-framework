@@ -1,12 +1,14 @@
 /**
- * [INPUT]: 依赖 DOM 键鼠事件，依赖 pointer-lock 的相态与 requestPointerLock，依赖 koota 的 Input/IsPlayer traits
- * [OUTPUT]: 对外提供 pollInput 系统，把键盘/鼠标状态写入玩家 Input（非飞行相态强制清零）
+ * [INPUT]: 依赖 DOM 键鼠/滚轮事件，依赖 pointer-lock 的相态与 requestPointerLock，依赖 config 的 CAMERA，依赖 koota 的 Input/IsPlayer/IsCamera/Zoom traits
+ * [OUTPUT]: 对外提供 pollInput 系统，把键盘/鼠标状态写入玩家 Input（非飞行相态强制清零），并把滚轮缩放写入相机 Zoom
  * [POS]: systems 的输入采样层，每帧最先读取外部输入；不改运动，只负责状态搬运
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 import { World } from 'koota';
+import * as THREE from 'three';
+import { CAMERA } from '../config';
 import { getGamePhase, requestPointerLock } from '../pointer-lock';
-import { Input, IsPlayer } from '../traits';
+import { Input, IsCamera, IsPlayer, Zoom } from '../traits';
 
 // We'll keep a simple in-memory state of the keys and mouse movement.
 const state = {
@@ -18,6 +20,13 @@ const state = {
 	mouseDeltaX: 0,
 	mouseDeltaY: 0,
 };
+
+// 滚轮缩放目标系数：乘在 CAMERA.offset 上；范围按 min/maxDistance 折算，
+// 与 camera-follow-player 的距离钳制保持同一真值
+const BASE_DISTANCE = Math.hypot(...CAMERA.offset);
+const ZOOM_MIN = CAMERA.minDistance / BASE_DISTANCE;
+const ZOOM_MAX = CAMERA.maxDistance / BASE_DISTANCE;
+let zoomTarget = 1;
 
 function resetState() {
 	state.forward = 0;
@@ -117,10 +126,24 @@ window.addEventListener('mousemove', (e) => {
 	state.mouseDeltaY += e.movementY;
 });
 
+// Listen for mouse wheel zoom：向上滚拉近、向下滚拉远，任何相态都允许调整
+window.addEventListener(
+	'wheel',
+	(e) => {
+		zoomTarget = THREE.MathUtils.clamp(
+			zoomTarget - e.deltaY * CAMERA.zoomStep,
+			ZOOM_MIN,
+			ZOOM_MAX
+		);
+	},
+	{ passive: true }
+);
+
 /**
  * pollInput system:
  * Pushes our key/mouse state into each player entity's Input component.
  * 非飞行相态（idle/paused）强制清零，暂停菜单打开时输入不可能泄漏进物理系统。
+ * 滚轮缩放写入相机 Zoom，飞行与否都生效。
  */
 export function pollInput(world: World) {
 	const flying = getGamePhase() === 'flying';
@@ -138,4 +161,8 @@ export function pollInput(world: World) {
 	// Reset the mouse delta after we've used it this frame
 	state.mouseDeltaX = 0;
 	state.mouseDeltaY = 0;
+
+	world.query(IsCamera, Zoom).updateEach(([zoom]) => {
+		zoom.value = zoomTarget;
+	});
 }

@@ -31,4 +31,6 @@ export const CAMERA = {
 	rotationDamping: 0.12,
 	minDistance: 5,
 	maxDistance: 12,
+	// 滚轮缩放：每像素 deltaY 对应的缩放系数变化，缩放范围由 min/maxDistance 约束
+	zoomStep: 0.001,
 } as const;

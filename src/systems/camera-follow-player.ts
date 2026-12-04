@@ -1,13 +1,13 @@
 /**
  * [INPUT]: 依赖 three 的 Vector3/Euler/Quaternion/Matrix4，依赖 config 的 CAMERA 参数，依赖 traits
  * [OUTPUT]: 对外提供 cameraFollowPlayer 系统
- * [POS]: systems 的相机层，在位移之后、syncView 之前更新追尾相机 Transform
+ * [POS]: systems 的相机层，在位移之后、syncView 之前更新追尾相机 Transform；Zoom 缩放追尾距离
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 import { World } from 'koota';
 import * as THREE from 'three';
 import { CAMERA } from '../config';
-import { IsCamera, IsPlayer, Transform } from '../traits';
+import { IsCamera, IsPlayer, Transform, Zoom } from '../traits';
 
 const CAMERA_OFFSET = new THREE.Vector3(...CAMERA.offset);
 
@@ -17,16 +17,18 @@ export const cameraFollowPlayer = (world: World) => {
 
 	const playerTransform = player.get(Transform)!;
 
-	// Calculate the desired camera position
-	const offsetRotated = CAMERA_OFFSET.clone().applyEuler(
-		new THREE.Euler(
-			playerTransform.rotation.x * CAMERA.rotationInfluence,
-			playerTransform.rotation.y * CAMERA.rotationInfluence,
-			0 // Don't roll with the player
-		)
-	);
+	world.query(IsCamera, Transform, Zoom).updateEach(([cameraTransform, zoom]) => {
+		// Calculate the desired camera position
+		const offsetRotated = CAMERA_OFFSET.clone()
+			.applyEuler(
+				new THREE.Euler(
+					playerTransform.rotation.x * CAMERA.rotationInfluence,
+					playerTransform.rotation.y * CAMERA.rotationInfluence,
+					0 // Don't roll with the player
+				)
+			)
+			.multiplyScalar(zoom.value);
 
-	world.query(IsCamera, Transform).updateEach(([cameraTransform]) => {
 		// Calculate target position with look-ahead
 		const playerForward = new THREE.Vector3(0, 0, -1)
 			.applyEuler(playerTransform.rotation)
